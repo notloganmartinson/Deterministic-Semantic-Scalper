@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # System 1: The Semantic Brain (LLM)
+  llm-parser:
+    build:
+      context: .
+      dockerfile: Dockerfile.llm
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    # Critical: Allow IPC Shared Memory namespace with other containers
+    ipc: shareable
+    volumes:
+      - ./data:/app/data
+
+  # System 3: The Execution Engine (RL Agent)
+  rl-executioner:
+    build:
+      context: .
+      dockerfile: Dockerfile.rl
+    # Connects exactly to the memory space of the LLM parser
+    ipc: "service:llm-parser"
+    depends_on:
+      - llm-parser
+    volumes:
+      - ./models:/app/models
+
+  # System 2: The Deterministic Risk Engine (C++)
+  # In a real environment, this is a compiled binary sitting natively 
+  # on the network card, but orchestrated here for completion.
+  risk-engine:
+    image: gcc:latest
+    volumes:
+      - ./risk_engine:/app/risk_engine
+    working_dir: /app/risk_engine
+    command: bash -c "g++ -O3 risk_gate.cpp -o risk_gate && ./risk_gate"

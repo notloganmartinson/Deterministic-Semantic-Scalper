@@ -57,9 +57,9 @@ class SACDiscreteActor(nn.Module):
 if __name__ == "__main__":
     # Test Parameters based on previous Sprints
     BATCH_SIZE = 1
-    STATE_DIM = 5           # From L2FrictionalEnv: [Bid Price, Bid Volume, Ask Price, Ask Volume, Position]
+    STATE_DIM = 6           # From SyncReplayEnv: [Bid Price, Bid Volume, Ask Price, Ask Volume, Position, Sentiment_Score]
     TARGET_WEIGHTS_DIM = 5  # From MacroStrategist output (NUM_ASSETS = 5)
-    NUM_ACTIONS = 5         # From L2FrictionalEnv action_space: Discrete(5)
+    NUM_ACTIONS = 5         # From SyncReplayEnv action_space: Discrete(5)
     HIDDEN_DIM = 64
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -70,7 +70,7 @@ if __name__ == "__main__":
     actor.eval() # Set to evaluation mode
     
     # Generate dummy input data to simulate real-time state and target
-    dummy_l2_state = torch.tensor([[100.0, 10.0, 100.1, 10.0, 0.0]], dtype=torch.float32).to(device)
+    dummy_l2_state = torch.tensor([[100.0, 10.0, 100.1, 10.0, 0.0, 0.0]], dtype=torch.float32).to(device)
     dummy_target_weights = torch.tensor([[0.2, 0.2, 0.2, 0.2, 0.2]], dtype=torch.float32).to(device)
     
     # Optional VRAM profiling

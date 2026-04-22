@@ -16,3 +16,12 @@ torch==2.2.1
 gymnasium==0.29.1
 numpy==1.26.4
 alpaca-py==0.17.0
+
+# Data Engineering
+pandas
+tables
+pyarrow
+polars
+tqdm
+Cython
+stable-baselines3

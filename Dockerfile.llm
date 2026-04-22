@@ -1,0 +1,19 @@
+# System 1: LLM Semantic Parser
+# Optimized for fast, standalone inference
+FROM pytorch/pytorch:2.2.1-cuda12.1-cudnn8-runtime
+
+WORKDIR /app
+
+# In production we would install vLLM here for optimized serving
+# RUN pip install vllm 
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the semantic parsing scripts
+COPY compute_offline_embeddings.py .
+COPY ipc/ /app/ipc/
+
+# The container would run the live inference server hooking into IPC
+# CMD ["python", "compute_offline_embeddings.py", "--live"]
+CMD ["echo", "System 1 (LLM Parser) Container Ready"]

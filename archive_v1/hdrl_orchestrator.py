@@ -2,8 +2,6 @@ import asyncio
 import os
 import torch
 import numpy as np
-import zmq
-import zmq.asyncio
 import json
 
 from alpaca.trading.client import TradingClient
@@ -11,26 +9,9 @@ from alpaca.trading.requests import MarketOrderRequest
 from alpaca.trading.enums import OrderSide, TimeInForce
 
 # Import components from previous sprints
-from frictional_env import L2FrictionalEnv
+from sync_replay_env import SyncReplayEnv
 from macro_xlstm import MacroStrategist
 from micro_sac import SACDiscreteActor
-
-alpha_queue = asyncio.Queue()
-
-async def alpha_signal_listener():
-    context = zmq.asyncio.Context.instance()
-    socket = context.socket(zmq.SUB)
-    socket.connect("tcp://localhost:5557")
-    socket.setsockopt_string(zmq.SUBSCRIBE, "ALPHA_SIGNAL")
-    print("Listening for ALPHA_SIGNAL on tcp://localhost:5557...")
-    while True:
-        try:
-            msg = await socket.recv_string()
-            _, payload_str = msg.split(" ", 1)
-            payload = json.loads(payload_str)
-            await alpha_queue.put(payload)
-        except Exception as e:
-            print(f"Error receiving ALPHA_SIGNAL: {e}")
 
 async def run_hdrl_system():
     print("Initializing HDRL System 3 Orchestrator...")
@@ -48,18 +29,18 @@ async def run_hdrl_system():
         print("Warning: Alpaca credentials not found in env. Trading disabled.")
 
     # Initialize environment
-    env = L2FrictionalEnv()
+    env = SyncReplayEnv(data_path="/mnt/storage/morningstar_pitch/test_output.csv", ticker="XYZ")
     state, _ = env.reset()
     
     # Initialize Macro Agent (High-Level Strategist)
-    FEATURES = 15
+    FEATURES = 16 # Includes sentiment score natively
     HIDDEN_SIZE_MACRO = 64
     NUM_ASSETS = 5
     macro_agent = MacroStrategist(FEATURES, HIDDEN_SIZE_MACRO, NUM_ASSETS).to(device)
     macro_agent.eval()
     
     # Initialize Micro Agent (Low-Level Executioner)
-    STATE_DIM = 5
+    STATE_DIM = 6 # Includes sentiment score natively
     TARGET_WEIGHTS_DIM = 5
     NUM_ACTIONS = 5
     HIDDEN_SIZE_MICRO = 64
@@ -78,30 +59,15 @@ async def run_hdrl_system():
     # Dummy current target weights
     current_target_weights = torch.ones(1, NUM_ASSETS).to(device) / NUM_ASSETS
     
-    # Start the alpha signal listener
-    asyncio.create_task(alpha_signal_listener())
-    
     print(f"Starting async execution loop ({TOTAL_ITERATIONS} iterations)...\n")
     
     for i in range(1, TOTAL_ITERATIONS + 1):
         
-        # Check for alpha signal intercept
-        current_ticker = "SPY" # Default ticker
-        if not alpha_queue.empty():
-            alpha_payload = await alpha_queue.get()
-            current_ticker = alpha_payload.get("ticker", "SPY")
-            print(f"\n[{i:03d}] [ALPHA SIGNAL INTERCEPT] High-confidence signal received for {current_ticker}!")
-            
-            # Inject a high-confidence feature vector to bias toward a long/aggressive position
-            dummy_macro_input = torch.ones(1, 100, FEATURES, device=device) * 10.0
-            with torch.no_grad():
-                current_target_weights = macro_agent(dummy_macro_input)
-            weights_str = ", ".join([f"{w:.2f}" for w in current_target_weights[0].cpu().numpy()])
-            print(f"[{i:03d}] [MACRO-OVERRIDE] Forced Allocation Target: [{weights_str}]")
+        current_ticker = "XYZ" # Default ticker
         
         # 1. Macro Agent Execution (Every 50 iterations, simulating 5-min intervals)
-        elif i % MACRO_INTERVAL == 1 or i == 1:
-            # Simulate 100 sequences of 15 features (Macro economic data)
+        if i % MACRO_INTERVAL == 1 or i == 1:
+            # Simulate 100 sequences of 16 features (Macro economic data + sentiment natively)
             dummy_macro_input = torch.randn(1, 100, FEATURES, device=device)
             with torch.no_grad():
                 current_target_weights = macro_agent(dummy_macro_input)
@@ -176,7 +142,7 @@ async def run_hdrl_system():
         if proposed_action in [3, 4]:
             slippage = "$0.05"
             
-        print(f"[{i:03d}] [MICRO] Action: {action_name:<35} | Slippage: {slippage:<5} | IML Gate: {iml_status}")
+        print(f"[{i:03d}] [MICRO] Action: {action_name:<35} | Slippage: {slippage:<5} | IML Gate: {iml_status} | Sentiment: {info['sentiment']:.2f}")
         
         state = next_state
         

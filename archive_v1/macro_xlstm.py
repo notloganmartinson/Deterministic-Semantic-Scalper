@@ -95,7 +95,7 @@ if __name__ == "__main__":
     # Test Parameters
     BATCH_SIZE = 32
     SEQ_LEN = 100       # e.g., 100 5-minute intervals
-    FEATURES = 15       # e.g., macro indicators, moving averages
+    FEATURES = 16       # e.g., macro indicators, moving averages, sentiment_score
     HIDDEN_SIZE = 64
     NUM_ASSETS = 5      # Number of assets in the portfolio
     

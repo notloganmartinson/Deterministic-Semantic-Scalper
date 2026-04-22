@@ -19,9 +19,20 @@ __pycache__/
 # Data and Models
 hdrl-portfolio-executioner/data/
 hdrl-executioner/models/
+models/
 *.csv
 *.pth
 *.pt
+*.parquet
+tensorboard_logs/
+
+# Build artifacts
+build/
+*.c
+*.so
+
+# Private documents
+MORNINGSTAR_PITCH.md
 
 # OS generated files
 .DS_Store
