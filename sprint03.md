@@ -1,9 +1,7 @@
-SYSTEM INSTRUCTION: Continue building System 1.
+SYSTEM INSTRUCTION: Continue integration based on CONTEXT.md.
 
-TASK: Execute Sprint 3.
-We are implementing the Deterministic Risk Gate to manage the Intraday Margin Level (IML) standard.
-1. Create a new function `check_iml_risk(json_payload, account_equity, position_size)`.
-2. The logic: If `sentiment_score` > 0.80, the system attempts to enter a long position.
-3. The trade MUST be rejected if the required intraday margin deficit exceeds the lesser of 5% of the `account_equity` or $1,000. Assume standard margin requirements apply to the `position_size`. 
-4. Integrate this function into `ingestion_engine` directly after the JSON extraction. Pass in a mock account equity of $30,000 and a mock position size of $5,000.
-5. Log a highly visible terminal message detailing whether the trade was "[REJECTED BY RISK GATE]" or "[CLEARED FOR EXECUTION]" along with the calculated margin buffer.
+TASK: Execute Phase C part 1 - Live State Arrays.
+1. Modify `frictional_env.py` in the `hdrl-portfolio-executioner` directory. 
+2. Add a background ZMQ SUB socket that connects to `tcp://localhost:5556` (the live quotes stream from Sprint 1).
+3. Continually overwrite the environment's internal observation state array with the live `bid_price`, `bid_size`, `ask_price`, and `ask_size`. 
+4. Ensure the SAC agent's `step()` function calculates its penalty logic (slippage) directly against this live spread rather than the previous Gaussian noise simulation.

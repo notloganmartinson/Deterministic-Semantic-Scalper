@@ -2,14 +2,32 @@
 venv/
 env/
 ENV/
+.venv/
 
 # Python Cache
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
 
 # Local configuration & Secrets
 .env
 *.env
 .vscode/
 .idea/
+
+# Data and Models
+hdrl-portfolio-executioner/data/
+hdrl-executioner/models/
+*.csv
+*.pth
+*.pt
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

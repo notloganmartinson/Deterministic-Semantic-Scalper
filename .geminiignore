@@ -1,0 +1,32 @@
+# ==========================================
+# MORNINGSTAR PITCH: AI CONTEXT ISOLATION
+# ==========================================
+
+# 1. Ignore Sub-Service Contexts
+# Prevents the CLI from mixing System 1 and System 3 rules during integration
+semantic_scalper/CONTEXT.md
+hdrl-executioner/CONTEXT.md
+
+# 2. Ignore All Sprint Files Globally
+# Prevents the CLI from reading past or future sprints. 
+# (You will explicitly pass the single sprint you are working on directly to the CLI)
+**/sprint*.md
+
+# 3. Ignore the Map Generator
+# The CLI only needs to read the output (GEMINI_MAP.md), not the script that makes it
+generate_map.py
+
+# 4. Standard Python & Environment Ignores
+# Prevents massive token waste on binaries and packages
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 5. Git & IDE Artifacts
+.git/
+.vscode/
+.idea/

@@ -104,6 +104,11 @@ async def process_message(ticker: str, headline: str, start_time: float):
         parsed_json = json.loads(content)
         logging.info(f"[OLLAMA] Parsed JSON: {parsed_json}")
         
+        sentiment_score = float(parsed_json.get("sentiment_score", 0.0))
+        if sentiment_score >= 0.90 and alpha_socket:
+            await alpha_socket.send_string(f"ALPHA_SIGNAL {json.dumps(parsed_json)}")
+            logging.info(f"[ALPHA_SIGNAL] Published high sentiment signal for {ticker}")
+        
         # Sprint 3: Deterministic Risk Gate
         position_size = 5000.0
         is_cleared = check_iml_risk(parsed_json, account_equity=30000.0, position_size=position_size)
@@ -147,11 +152,17 @@ async def ingestion_engine(port: int):
         except Exception as e:
             logging.error(f"[ingestion_engine] Error processing message: {e}")
 
+alpha_socket = None
+
 async def main():
+    global alpha_socket
+    context = zmq.asyncio.Context.instance()
+    alpha_socket = context.socket(zmq.PUB)
+    alpha_socket.bind("tcp://*:5557")
+    
     port = 5555
-    # Run publisher and subscriber concurrently
+    # Run subscriber concurrently
     await asyncio.gather(
-        mock_exchange(port),
         ingestion_engine(port)
     )
 

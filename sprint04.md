@@ -1,9 +1,8 @@
-SYSTEM INSTRUCTION: Continue building System 1.
+SYSTEM INSTRUCTION: Continue integration based on CONTEXT.md.
 
-TASK: Execute Sprint 4.
-Finalize the execution routing and complete the pipeline.
-1. Create an async function `route_execution(ticker, size)`.
-2. This function should strictly only be invoked if `check_iml_risk` returns True.
-3. Simulate a high-performance TCP connection to a broker by using `await asyncio.sleep(0.001)` (1 millisecond execution latency).
-4. Log a definitive, colored (or highly visible) "TRADE EXECUTED" message to the console with the ticker, size, and the *total* pipeline latency (from the moment the initial message hit the ZeroMQ bus to this final execution). 
-5. Ensure the entire script runs flawlessly as a cohesive, asynchronous pipeline. Do not leave any unused imports or unhandled exceptions.
+TASK: Execute Phase C part 2 - Paper Trading Execution via REST API.
+1. Modify `hdrl_orchestrator.py` in the `hdrl-portfolio-executioner` directory.
+2. Initialize the `alpaca.trading.client.TradingClient` using paper trading API credentials.
+3. Replace the terminal logging execution block. When the Risk Gate validates an order and the SAC agent selects `Market Buy` or `Market Sell`, generate an asynchronous REST API call (`client.submit_order`) to the Alpaca Paper trading endpoint.
+4. Execute the order using the live `ask_price` (for buys) or `bid_price` (for sells) currently held in the environment's state array. 
+5. Log the actual Alpaca API response (Order ID, Status) to the terminal to confirm successful end-to-end routing.
