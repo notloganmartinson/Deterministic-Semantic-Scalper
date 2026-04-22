@@ -34,7 +34,7 @@ def train_ppo_institutional():
     
     # 1. Environment Setup
     # Using the highly optimized Cython V3 Environment with decoupled embeddings
-    data_path = "/mnt/storage/morningstar_pitch/test_embeddings.parquet"
+    data_path = "/mnt/storage/morningstar_pitch/3mo_embeddings.parquet"
     if not os.path.exists(data_path):
         print(f"Error: {data_path} not found.")
         return
@@ -68,7 +68,7 @@ def train_ppo_institutional():
     
     # 3. Training Loop
     print("\n--- Initiating PPO Training Loop ---")
-    TOTAL_TIMESTEPS = 10_000_000 # Institutional overnight scale
+    TOTAL_TIMESTEPS = 100_000_000 # Institutional overnight scale
     
     pnl_callback = PnLTrackingCallback()
     checkpoint_callback = CheckpointCallback(

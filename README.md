@@ -70,3 +70,5 @@ python hdrl-executioner/train_hdrl_v3.py
 ---
 
 *Note: Legacy V1 and V2 prototype scripts, including REST API execution wrappers for Alpaca, have been moved to `archive_v1/` for reference.*
+
+*For the definitive guide on transitioning this architecture from a research laboratory to a live, institutional-grade execution system (including data procurement, co-location, and synthetic generation techniques), see [PRODUCTION_UPGRADE_PATH.md](PRODUCTION_UPGRADE_PATH.md).*
